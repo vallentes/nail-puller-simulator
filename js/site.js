@@ -21,19 +21,37 @@
     a.href = u.pathname + u.search + u.hash;
   });
 
-  // Counting. Off until studio.json names a provider. A click on a store button is a click, never a sale.
-  var meta = d.querySelector('meta[name="vg-analytics"]');
+  // Counting: our own small counter. No cookies, nothing stored on the device, no IP address kept.
+  // The number below lives only as long as the open page, so a click can be matched to a visit.
+  var meta = d.querySelector('meta[name="vg-analytics"]'), to = meta && meta.content;
+  var view = Math.random().toString(36).slice(2, 12), ua = navigator.userAgent, info;
+  function facts() {
+    var ref = '', zone = '';
+    try { ref = d.referrer ? new URL(d.referrer).host : ''; } catch (e) {}
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var paid = here.has('gclid') || here.has('gbraid') || here.has('wbraid') || here.has('gad_source') ? 'youtube-ads'
+      : here.has('twclid') ? 'x-ads' : here.has('ttclid') ? 'tiktok-ads' : '';
+    var android = /Android/.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+    return {
+      view: view, path: location.pathname,
+      source: camp.get('utm_source') || paid || (ref === location.host ? 'internal' : ref) || 'direct',
+      campaign: [camp.get('utm_campaign'), camp.get('utm_content')].filter(Boolean).join(' / '),
+      ref: ref, country: zone,
+      device: navigator.webdriver || /bot|crawl|spider|Headless/i.test(ua) ? 'robot' : /SMART-TV|Tizen|Web0S|AppleTV|GoogleTV|BRAVIA/i.test(ua) ? 'tv' : /iPad|Tablet/.test(ua) || (android && !/Mobile/.test(ua)) ? 'tablet' : android || ios ? 'phone' : 'computer',
+      os: ios ? 'iOS' : android ? 'Android' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'other'
+    };
+  }
   function count(name) {
-    var src = camp.get('utm_source');
-    var ev = name + (src ? ' from ' + src : '');
-    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: ev, title: ev, event: true });
-    d.dispatchEvent(new CustomEvent('vg:event', { detail: ev }));
+    d.dispatchEvent(new CustomEvent('vg:event', { detail: name }));
+    if (!to || !/vallentes\.com$/.test(location.hostname)) return;
+    info = info || facts();
+    // text/plain needs no extra permission request, and keepalive lets it finish while the store page opens
+    fetch(to, { method: 'POST', mode: 'cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ event: name }, info)) }).catch(function () {});
   }
-  if (meta && meta.content) {
-    var g = d.createElement('script');
-    g.async = true; g.src = '/js/count.js'; g.dataset.goatcounter = meta.content;
-    d.head.appendChild(g);
-  }
+  count('page');
+  var seen = 0, timer = setInterval(function () {
+    if (d.visibilityState === 'visible' && ++seen === 10) { clearInterval(timer); count('stay 10s'); }
+  }, 1000);
   d.addEventListener('click', function (e) {
     var a = e.target.closest('[data-event]');
     if (a) count(a.dataset.event);
