@@ -163,3 +163,14 @@ form .ok input{width:22px;height:22px;flex:none;margin-top:.15rem;accent-color:v
 .game .row{margin-top:auto}
 
 video{scroll-margin-top:5.5rem}
+/* free browser games */
+.playtop .wrap{padding-top:1.4rem}.playtop h1{font-size:clamp(2.2rem,5vw,3.8rem)}.playtop .lead{margin:.6rem 0 1.6rem;font-size:1.2rem;color:var(--dim)}
+.btn[hidden],.mine[hidden]{display:none}
+.player{position:relative;aspect-ratio:16/9;width:min(100%,max(480px,(100vh - 150px)*16/9));margin-inline:auto;scroll-margin:84px;background:#000;border:1px solid var(--line);overflow:hidden}
+.player a{display:block;height:100%}.player img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.player a:hover img{transform:scale(1.02)}
+.player .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:auto;min-height:68px;padding:1rem 2.6rem;font-size:1.35rem;box-shadow:0 8px 34px rgba(0,0,0,.5)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.player.no a img{opacity:.35}.player .sorry{position:absolute;left:1rem;right:1rem;bottom:1rem;text-align:center;font-weight:700;margin:0;text-shadow:0 1px 8px #000}
+.playbar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;margin-top:1rem}.playbar p{flex:1 1 20rem;margin:0}
+.mine{color:var(--gold2);font-weight:700;font-size:.95rem}.stack{display:grid;gap:1.2rem;align-content:start}.stack img{width:100%;height:auto}
+@media (max-width:700px){.player{aspect-ratio:4/3;width:100%}}
