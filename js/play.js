@@ -9,8 +9,8 @@
     if (phone && box.hasAttribute('data-desktop')) {
       box.classList.add('no');
       var p = d.createElement('p'); p.className = 'sorry';
-      p.textContent = 'This one needs a computer with a mouse and a keyboard. The other five games run on your phone.';
-      a.querySelector('.btn').remove(); a.removeAttribute('data-event'); a.href = '/play/'; box.appendChild(p);
+      p.textContent = 'The 3D game needs a computer. On your phone you get a small version.';
+      a.querySelector('.btn').textContent = 'Play'; box.appendChild(p);
     } else if (!phone && innerWidth > 800) {
       a.addEventListener('click', function (e) {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -30,7 +30,7 @@
     if (!s || !m) return;
     var got = s.ach ? Object.keys(s.ach).length : 0, now = s.daily && s.daily.day === today;
     if (!day && got) t.push(got + (got === 1 ? ' trophy' : ' trophies'));
-    if (now && s.daily.txt) t.push('Today: ' + s.daily.txt); else if (day && s.daily) t.push('Not played today');
+    if (now && s.daily.txt) t.push('Today: ' + s.daily.txt + (s.daily.streak > 1 ? ', ' + s.daily.streak + ' days in a row' : '')); else if (day && s.daily) t.push('Not played today');
     if (t.length) { m.textContent = t.join('. '); m.hidden = false; }
   });
 })();
