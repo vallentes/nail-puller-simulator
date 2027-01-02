@@ -4,6 +4,9 @@
   var d = document, root = d.documentElement;
   root.classList.add('js');
 
+  // Offers with an end date disappear on time
+  d.querySelectorAll('[data-ends]').forEach(function (x) { if (Date.now() >= Date.parse(x.dataset.ends)) x.hidden = true; });
+
   // Menu on small screens
   var btn = d.querySelector('.menu'), nav = d.getElementById('nav');
   if (btn) btn.addEventListener('click', function () {
